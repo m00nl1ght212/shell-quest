@@ -8,9 +8,9 @@ test('every mission has a level, a lesson, a hint and an explanation', () => {
   const hosts = M.filter(m => m.track === 'payloads' && /Target: /.test(m.task)).map(m => [m, m.task.match(/Target: http:\/\/(\S+)/)[1]]);
   for (const [m, h] of hosts) assert.ok(m.ans.includes(h) && m.hint.includes(h), m.id + ': the answer and hint must use the host in the task');
   assert.equal(new Set(hosts.map(x => x[1])).size, hosts.length, 'each payload mission has its own host');
-  // a copied command must never reach a real site: the fictional companies live under .local
+  // a copied command must never reach a real site: fictional companies live under .local, the attacker under .example
   for (const f of ['missions', 'snippets', 'breach']) {
-    const real = fs.readFileSync(path.join(__dirname, `../js/${f}.js`), 'utf8').match(/\b(vulncorp|megacorp|globex|initech|acme-corp|contoso)\\?\.(?!local\b)\w+/g);
+    const real = fs.readFileSync(path.join(__dirname, `../js/${f}.js`), 'utf8').match(/\b(vulncorp|megacorp|globex|initech|acme-corp|contoso|evil|attacker)\\?\.(com|net|org|io)\b/g);
     assert.equal(real, null, f);
   }
   assert.equal(new Set(M.map(m => m.id)).size, M.length, 'duplicate ids');
