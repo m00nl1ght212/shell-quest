@@ -1,5 +1,5 @@
 // Offline support. App files: network first (so updates show up), cache as fallback.
-// Fonts and Pyodide from CDNs: cache first, saved after the first successful load.
+// Pyodide from its CDN: cache first, saved after the first successful load.
 const CACHE = 'shellquest';
 const SHELL = ['./', 'index.html', 'css/style.css', 'manifest.webmanifest', 'icons/icon.svg', 'img/city-far.svg', 'img/cyberattack.svg',
   'img/portraits/nova.webp', 'img/portraits/you.webp', 'img/portraits/glitch.webp', 'img/portraits/razor.webp', 'img/portraits/mirror.webp', 'img/portraits/null.webp', 'img/portraits/vanta.webp', 'img/portraits/overseer.webp',
