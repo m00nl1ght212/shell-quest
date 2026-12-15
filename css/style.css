@@ -28,11 +28,9 @@ html[data-lvl="4"] body::after, html[data-lvl="5"] body::after { opacity:.5; }
 body::after { content:''; position:fixed; inset:0; z-index:-1; pointer-events:none; mix-blend-mode:screen;
   background:radial-gradient(circle at 50% 46%, transparent 40%, rgba(255,101,91,.10) 100%); opacity:.25; transition:opacity 1s; }
 html[data-lvl="5"] body::after { background:radial-gradient(circle at 50% 46%, transparent 30%, rgba(255,42,85,.22) 100%); }
-/* static scanline overlay (CRT) */
+/* static scanline overlay (CRT); animating it repaints the whole screen and stalls battles without a GPU */
 body::before { content:''; position:fixed; inset:0; z-index:9999; pointer-events:none; opacity:.5;
   background:repeating-linear-gradient(0deg, rgba(0,0,0,.18) 0 1px, transparent 1px 3px); }
-@media (prefers-reduced-motion:no-preference) { body::before { animation:scan 8s linear infinite; } }
-@keyframes scan { to { background-position:0 120px; } }
 /* legacy background layers from the old theme — now a faint moving grid */
 /* the ops-HUD backdrop on its own fixed layer so it can be blurred to recede behind the panels
    (inset is negative so the blur never reveals soft transparent edges) */
@@ -238,7 +236,7 @@ textarea:focus { outline:none; border-color:var(--a); box-shadow:0 0 0 1px var(-
 
 /* ---------- overlay (result / countdown) ---------- */
 .overlay { position:fixed; inset:0; z-index:9000; display:flex; flex-direction:column; align-items:center; justify-content:safe center; gap:12px; padding:24px; text-align:center; overflow:auto;
-  background:radial-gradient(circle at 50% 42%, rgba(10,22,26,.92), rgba(4,7,10,.97)); backdrop-filter:blur(3px); }
+  background:radial-gradient(circle at 50% 42%, rgba(10,22,26,.92), rgba(4,7,10,.97)); }
 .overlay::before { content:''; position:absolute; inset:0; pointer-events:none; opacity:.5;
   background:repeating-linear-gradient(0deg, rgba(0,0,0,.25) 0 1px, transparent 1px 3px); }
 .overlay h2 { position:relative; font-size:clamp(38px,8vw,78px); margin:0; font-style:italic; color:#fff;

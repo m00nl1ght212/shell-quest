@@ -86,7 +86,9 @@
         ok('beating the rival shows ACCESS GRANTED', $('ov-title').textContent === 'ACCESS GRANTED');
         ok('beating GLITCH unlocks RAZOR', /RAZOR unlocked/.test($('ov-sub').textContent));
 
-        $('ov-btns').children[0].click(); adv(3600); // rematch
+        $('ov-btns').children[0].click(); // rematch
+        for (let i = 0; i < 4; i++) G('frame')(G('A').last + 1000);
+        ok('the countdown keeps real time at a low frame rate', G('A').state === 'run');
         G('A').me.heat = 100; adv(100);
         ok('losing shows THERMAL SHUTDOWN', $('ov-title').textContent === 'THERMAL SHUTDOWN');
 

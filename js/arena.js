@@ -52,9 +52,9 @@ function stopBattle() { A = null; }
 
 function frame(now) {
   if (!A || A.state === 'over') return;
-  const dt = Math.min(0.1, Math.max(0, (now - A.last) / 1000)); A.last = now; // clamp: a hidden tab does not burn heat, time never runs backwards
+  const real = Math.max(0, (now - A.last) / 1000), dt = Math.min(0.1, real); A.last = now; // clamp: a hidden tab does not burn heat, time never runs backwards
   if (A.state === 'count') {
-    A.count -= dt;
+    A.count -= real; // not clamped: 3 seconds stay 3 seconds on a slow browser
     $('ov-title').textContent = A.count > 0 ? Math.ceil(A.count) : 'GO';
     if (A.count <= 0) { A.state = 'run'; $('ov').hidden = true; $('ki').focus({ preventScroll: true }); }
   } else {
