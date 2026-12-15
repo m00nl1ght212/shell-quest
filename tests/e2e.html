@@ -76,6 +76,14 @@
         ok('typing finishes a snippet', A.me.done.length === 1);
         ok('a finished snippet attacks the rival', A.cpu.heat > foeBefore.heat || A.cpu.jitter > 0 || A.cpu.frozen > 0);
         ok('the snippet explains itself', $('me-why').textContent.startsWith('✔'));
+        const realMM = w.matchMedia, code = 'if x:\n        y';
+        for (const touch of [false, true]) {
+          w.matchMedia = () => ({ matches: touch });
+          A.me.snip = { code, why: '', typeIndent: true }; A.me.pos = 0; A.me.frozen = 0;
+          for (const ch of 'if x:\n') type(ch);
+          ok(touch ? 'on phones Enter also fills in the indentation' : 'with a keyboard Enter leaves the indentation to Tab', code[A.me.pos] === (touch ? 'y' : ' '));
+        }
+        w.matchMedia = realMM;
         const misses = A.me.misses; type('§');
         ok('a wrong key counts as a miss', A.me.misses === misses + 1);
         adv(5000);

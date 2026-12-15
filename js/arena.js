@@ -37,7 +37,7 @@ function startBattle(r) {
   $('me-ava').innerHTML = YOU_IMG; $('cpu-ava').innerHTML = r.img;
   $('cpu').style.setProperty('--c', r.color);
   $('cpu-name').textContent = r.name;
-  $('me-why').textContent = 'Type the yellow character. Enter at line ends.';
+  $('me-why').textContent = 'Type the yellow character. Enter at line ends' + (isTouch() ? '.' : ', Tab for indentation.');
   $('cpu-why').textContent = `${r.name}: ${r.start}`;
   $('ov').hidden = false; $('ov').className = 'overlay';
   $('cut-me').innerHTML = YOU_IMG; $('cut-cpu').innerHTML = r.img; $('cut-cpu').style.setProperty('--c', r.color);
@@ -121,6 +121,7 @@ function type(ch) {
   if (!A || A.state !== 'run') return;
   ch = { '‘':"'", '’':"'", '“':'"', '”':'"' }[ch] || ch; // phone keyboards send smart quotes
   fx('me', press(A.me, ch, A.cpu));
+  if (ch === '\n' && isTouch()) pressTab(A.me, A.cpu); // phone keyboards have no Tab
 }
 function fireRootkit() { if (A && A.state === 'run' && rootkit(A.me, A.cpu)) fx('me', 'rootkit'); }
 
@@ -155,7 +156,7 @@ function initArena() {
   ki.addEventListener('input', () => { for (const ch of ki.value) type(ch); ki.value = ''; });
   ki.addEventListener('keydown', e => {
     if (e.key === 'Enter') { e.preventDefault(); (e.ctrlKey || e.metaKey) ? fireRootkit() : type('\n'); }
-    else if (e.key === 'Tab') e.preventDefault(); // keep focus in the arena
+    else if (e.key === 'Tab') { e.preventDefault(); if (A && A.state === 'run') pressTab(A.me, A.cpu); } // also keeps focus in the arena
   });
   $('v-battle').addEventListener('pointerup', e => { if (!e.target.closest('button')) ki.focus({ preventScroll: true }); });
   $('root').onclick = () => { fireRootkit(); ki.focus({ preventScroll: true }); };

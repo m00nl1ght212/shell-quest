@@ -10,7 +10,8 @@ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch
 
 const $ = id => document.getElementById(id);
 // on touch screens focusing opens the keyboard over the text you still have to read: let the player tap instead
-const focusInput = el => { if (!matchMedia('(pointer:coarse)').matches) el.focus({ preventScroll: true }); };
+const isTouch = () => matchMedia('(pointer:coarse)').matches;
+const focusInput = el => { if (!isTouch()) el.focus({ preventScroll: true }); };
 const btn = (text, fn, cls = '') => { const b = document.createElement('button'); b.textContent = text; b.onclick = fn; b.className = cls; return b; };
 
 // a collapsible character file: { Label: text, ... }

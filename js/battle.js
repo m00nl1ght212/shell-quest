@@ -65,6 +65,13 @@ function press(s, ch, foe) {
   nextSnippet(s);
   return attack;
 }
+// Tab types the rest of the line's indentation; it counts as one key, so it cools like one.
+function pressTab(s, foe) {
+  const c = s.snip.code;
+  if (s.frozen > 0 || c[s.pos] !== ' ' || !/(^|\n) *$/.test(c.slice(0, s.pos))) return null;
+  while (c[s.pos + 1] === ' ') s.pos++;
+  return press(s, ' ', foe);
+}
 function hit(foe, attack) {
   if (attack === 'spike') foe.heat = Math.min(100, foe.heat + RULES.spike);
   else if (attack === 'jitter') foe.jitter = RULES.jitterSecs;

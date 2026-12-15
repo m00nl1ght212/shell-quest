@@ -1,6 +1,6 @@
 const test = require('node:test'), assert = require('node:assert');
 const B = require('./load')(['js/snippets.js', 'js/characters.js', 'js/battle.js'],
-  ['SNIPPETS', 'RIVALS', 'RULES', 'newSide', 'press', 'step', 'rootkit', 'newBot', 'botStep', 'buildDeck', 'heatRate', 'SCENARIOS', 'pickScenario', 'scenarioDeck', 'scenarioChain']);
+  ['SNIPPETS', 'RIVALS', 'RULES', 'newSide', 'press', 'pressTab', 'step', 'rootkit', 'newBot', 'botStep', 'buildDeck', 'heatRate', 'SCENARIOS', 'pickScenario', 'scenarioDeck', 'scenarioChain']);
 
 const snip = code => ({ code, why: '' });
 const side = (...codes) => B.newSide(codes.map(snip));
@@ -27,6 +27,21 @@ test('indentation is skipped automatically', () => {
   const me = side('if x:\n    y'), foe = side('x');
   for (const ch of 'if x:\n') B.press(me, ch, foe);
   assert.equal(me.snip.code[me.pos], 'y');
+});
+
+test('Tab fills in the whole indentation as one key, and only there', () => {
+  const me = B.newSide([{ code: 'a b:\n    c', typeIndent: true }]), foe = side('x');
+  B.press(me, 'a', foe);
+  B.pressTab(me, foe);
+  assert.equal(me.pos, 1, 'a space inside a line is not indentation');
+  for (const ch of ' b:\n') B.press(me, ch, foe);
+  me.frozen = 1; B.pressTab(me, foe);
+  assert.equal(me.snip.code[me.pos], ' ', 'a locked side cannot indent');
+  me.frozen = 0; B.press(me, ' ', foe);
+  const keys = me.keys; B.pressTab(me, foe);
+  assert.equal(me.snip.code[me.pos], 'c');
+  assert.equal(me.keys, keys + 1);
+  assert.equal(me.misses, 0);
 });
 
 test('frozen sides cannot type; rootkit needs a full charge', () => {
