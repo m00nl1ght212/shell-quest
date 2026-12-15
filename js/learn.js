@@ -177,7 +177,7 @@ function openMission(m) {
   [$('l-text').textContent, $('l-ex').textContent] = LESSON[m.id];
   $('lesson').open = true;
   $('prompt').textContent = PROMPT[m.lang];
-  $('keys').textContent = m.lang === 'Python' ? 'Enter = new line · Ctrl+Enter = run · indent with 4 spaces' : 'Enter = run';
+  $('keys').textContent = m.lang === 'Python' ? 'Enter = new line · Ctrl+Enter = run · ' + (isTouch() ? 'indentation is automatic' : 'Tab = indent · Shift+Tab = leave the box') : 'Enter = run';
   $('pystat').hidden = m.lang !== 'Python';
   if (m.lang === 'Python') loadPy();
   $('out').textContent = '';
@@ -265,5 +265,6 @@ function initLearn() {
   $('cmd').addEventListener('keydown', e => {
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey || (cur.lang !== 'Python' && !e.shiftKey))) { e.preventDefault(); run(); }
   });
+  pyIndent($('cmd'), () => cur.lang === 'Python');
   cur = SEQ.find(m => !S.done[m.id]) || SEQ[0];
 }

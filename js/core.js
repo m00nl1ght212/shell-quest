@@ -12,6 +12,21 @@ const $ = id => document.getElementById(id);
 // on touch screens focusing opens the keyboard over the text you still have to read: let the player tap instead
 const isTouch = () => matchMedia('(pointer:coarse)').matches;
 const focusInput = el => { if (!isTouch()) el.focus({ preventScroll: true }); };
+// Python editors: Tab indents to the next 4-space stop (Shift+Tab still leaves the box);
+// phone keyboards have no Tab, so there a new line keeps the indentation and adds a level after ":"
+function pyIndent(el, isPy = () => true) {
+  const insert = n => { if (n) document.execCommand('insertText', false, ' '.repeat(n)); }; // unlike setting .value, keeps Ctrl+Z working
+  const before = () => el.value.slice(0, el.selectionStart).split('\n');
+  el.addEventListener('keydown', e => {
+    if (e.key !== 'Tab' || e.shiftKey || e.ctrlKey || e.altKey || e.metaKey || !isPy()) return;
+    e.preventDefault(); insert(4 - before().at(-1).length % 4);
+  });
+  el.addEventListener('input', e => {
+    if ((e.inputType !== 'insertLineBreak' && e.data !== '\n') || !isTouch() || !isPy()) return;
+    const prev = before().at(-2) || '';
+    insert(prev.match(/^ */)[0].length + (/:\s*$/.test(prev) ? 4 : 0));
+  });
+}
 const btn = (text, fn, cls = '') => { const b = document.createElement('button'); b.textContent = text; b.onclick = fn; b.className = cls; return b; };
 
 // a collapsible character file: { Label: text, ... }

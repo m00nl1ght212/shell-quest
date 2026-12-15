@@ -63,6 +63,28 @@
         ok('NOVA has a dossier', /NOVA · dossier/.test($('side').textContent));
         ok('the sky follows the mission level', w.document.documentElement.dataset.lvl === String(G('cur').lvl));
 
+        // ---- Python editors: Tab, and automatic indentation on phones ----
+        const mm = w.matchMedia, bash = G('cur');
+        const tab = (el, o = {}) => el.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Tab', cancelable: true, ...o }));
+        const newline = el => { el.value += '\n'; el.dispatchEvent(new w.InputEvent('input', { inputType: 'insertLineBreak' })); };
+        w.focus(); $('cmd').focus(); $('cmd').value = '';
+        ok('Tab still leaves the box in Bash missions', tab($('cmd')) && $('cmd').value === '');
+        G('openMission')(G('M').find(m => m.lang === 'Python'));
+        for (const [id, el] of [['Learn', $('cmd')], ['Escape', $('esc-cmd')]]) {
+          $('v-escape').hidden = $('esc-room').hidden = id === 'Learn'; $('v-learn').hidden = id !== 'Learn'; $('esc-select').hidden = true;
+          el.focus(); w.matchMedia = () => ({ matches: false });
+          el.value = 'if x:'; newline(el);
+          ok(id + ': with a keyboard Enter adds no indentation', el.value === 'if x:\n');
+          tab(el); ok(id + ': Tab indents 4 spaces', el.value === 'if x:\n    ', JSON.stringify(el.value));
+          el.value += '  '; tab(el); ok(id + ': Tab goes to the next stop', el.value === 'if x:\n        ', JSON.stringify(el.value));
+          ok(id + ': Shift+Tab is left alone', tab(el, { shiftKey: true }));
+          w.matchMedia = () => ({ matches: true });
+          el.value = 'if x:'; newline(el); el.value += 'y = 1'; newline(el);
+          ok(id + ': on phones new lines are indented', el.value === 'if x:\n    y = 1\n    ', JSON.stringify(el.value));
+          el.value = '';
+        }
+        w.matchMedia = mm; $('esc-room').hidden = true; $('esc-select').hidden = false; G('openMission')(bash);
+
         // ---- battle mode ----
         $('mode-battle').click();
         ok('rival select shows 6 rivals, 5 locked', $('rivals').children.length === 6 && w.document.querySelectorAll('.card.locked').length === 5);
