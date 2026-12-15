@@ -4,6 +4,7 @@ const { M, LESSON, LAB_PY } = require('./load')(['js/missions.js', 'js/lab.js'],
 
 test('every mission has a level, a lesson, a hint and an explanation', () => {
   for (const m of M) assert.ok(m.lvl >= 1 && m.lvl <= 5 && LESSON[m.id] && m.hint && m.learn, m.id);
+  for (const m of M) assert.ok(!/\bTARGET\b/.test(LESSON[m.id].join(' ')), m.id + ': use a realistic host, not TARGET');
   assert.equal(new Set(M.map(m => m.id)).size, M.length, 'duplicate ids');
 });
 
