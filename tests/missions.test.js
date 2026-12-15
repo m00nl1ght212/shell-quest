@@ -5,6 +5,9 @@ const { M, LESSON, LAB_PY } = require('./load')(['js/missions.js', 'js/lab.js'],
 test('every mission has a level, a lesson, a hint and an explanation', () => {
   for (const m of M) assert.ok(m.lvl >= 1 && m.lvl <= 5 && LESSON[m.id] && m.hint && m.learn, m.id);
   for (const m of M) assert.ok(!/\bTARGET\b/.test(LESSON[m.id].join(' ')), m.id + ': use a realistic host, not TARGET');
+  const hosts = M.filter(m => m.track === 'payloads' && /Target: /.test(m.task)).map(m => [m, m.task.match(/Target: http:\/\/(\S+)/)[1]]);
+  for (const [m, h] of hosts) assert.ok(m.ans.includes(h) && m.hint.includes(h), m.id + ': the answer and hint must use the host in the task');
+  assert.equal(new Set(hosts.map(x => x[1])).size, hosts.length, 'each payload mission has its own host');
   assert.equal(new Set(M.map(m => m.id)).size, M.length, 'duplicate ids');
 });
 

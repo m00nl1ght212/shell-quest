@@ -125,6 +125,7 @@ pre { overflow-x:auto; }
 #l-ex { background:var(--deep); color:var(--gr); padding:12px; border:1px solid var(--line); margin:6px 0 12px; }
 .task { color:#eafffb; font-weight:700; font-size:15px; border-left:3px solid var(--am); padding-left:12px; }
 
+.task, .bubble, #l-text, #learn { overflow-wrap:anywhere; } /* long URLs and payloads must not widen the page on phones */
 .term { padding:14px; }
 #out { margin:0; max-height:320px; overflow:auto; white-space:pre-wrap; color:var(--gr); font-size:14px; }
 #out:not(:empty) { margin-top:12px; border-top:1px solid var(--line); padding-top:10px; }
