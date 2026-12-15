@@ -74,19 +74,19 @@ const SNIPPETS = [
   { lang:'Python', lvl:5, code:'counts[ip] = counts.get(ip, 0) + 1', why:'.get(key, 0) makes counting with a dictionary a one-liner.' },
 
   // ---------- real-world tools (nmap, curl, nc, gobuster, tcpdump, john...) ----------
-  { lang:'Bash', lvl:2, code:'curl -I http://web01.megacorp.io', why:'-I asks only for the HTTP headers: fast way to read a server banner.', flag:'FLAG{server_is_apache}' },
-  { lang:'Bash', lvl:3, code:'nmap -sCV -p 22,80,443 vpn.acme-corp.net', why:'-sC runs the default NSE scripts and -sV fingerprints each service and version. Only scan hosts you are authorized to.' },
+  { lang:'Bash', lvl:2, code:'curl -I http://web01.megacorp.local', why:'-I asks only for the HTTP headers: fast way to read a server banner.', flag:'FLAG{server_is_apache}' },
+  { lang:'Bash', lvl:3, code:'nmap -sCV -p 22,80,443 vpn.acme-corp.local', why:'-sC runs the default NSE scripts and -sV fingerprints each service and version. Only scan hosts you are authorized to.' },
   { lang:'Bash', lvl:3, code:'nc -nvz 10.129.42.7 20-25', why:'netcat checks a range of ports; -z just tests, -nv keeps it quiet and numeric.' },
-  { lang:'Bash', lvl:4, code:'gobuster dir -u http://app.megacorp.io \\\n  -w common.txt', why:'Directory fuzzing finds unlinked paths from a wordlist. Rate-limit it and get permission first.' },
+  { lang:'Bash', lvl:4, code:'gobuster dir -u http://app.megacorp.local \\\n  -w common.txt', why:'Directory fuzzing finds unlinked paths from a wordlist. Rate-limit it and get permission first.' },
   { lang:'Bash', lvl:4, code:'tcpdump -i eth0 -c 20 port 80', why:'Captures 20 packets on port 80: how you confirm what is really on the wire.' },
   { lang:'Bash', lvl:5, code:'john --format=raw-md5 \\\n  --wordlist=rockyou.txt hashes.txt', why:'John tests how weak your own password hashes are. Audit only hashes you are allowed to.', flag:'FLAG{john_cracked_a_hash}' },
-  { lang:'PowerShell', lvl:3, code:'Resolve-DnsName mail.contoso.com', why:'The PowerShell way to do a DNS lookup, no nslookup needed.' },
-  { lang:'PowerShell', lvl:4, code:'Invoke-WebRequest http://portal.globex.com -Method Head', why:'Grabs the response headers so you can fingerprint the web server.' },
-  { lang:'Python', lvl:3, code:'import requests\nr = requests.get("http://api.megacorp.io")\nprint(r.headers["Server"])', why:'requests reads the Server header: banner grabbing in three lines.' },
+  { lang:'PowerShell', lvl:3, code:'Resolve-DnsName mail.globex.local', why:'The PowerShell way to do a DNS lookup, no nslookup needed.' },
+  { lang:'PowerShell', lvl:4, code:'Invoke-WebRequest http://portal.globex.local -Method Head', why:'Grabs the response headers so you can fingerprint the web server.' },
+  { lang:'Python', lvl:3, code:'import requests\nr = requests.get("http://api.megacorp.local")\nprint(r.headers["Server"])', why:'requests reads the Server header: banner grabbing in three lines.' },
   { lang:'Python', lvl:4, code:'import subprocess\nout = subprocess.run(["nmap", "-sn", "172.16.8.0/24"],\n    capture_output=True, text=True).stdout\nprint(out)', why:'Scripts often shell out to real tools and parse their output.' },
 
   // ---------- operator-tier: longer real tool chains (level 5) ----------
-  { lang:'Bash', lvl:5, code:'curl -s -H "Authorization: Bearer $TOKEN" \\\n  http://api.megacorp.io/api/admin | jq .role', why:'Calls a token-protected API and pulls one field out with jq.', flag:'FLAG{authed_api_call}' },
+  { lang:'Bash', lvl:5, code:'curl -s -H "Authorization: Bearer $TOKEN" \\\n  http://api.megacorp.local/api/admin | jq .role', why:'Calls a token-protected API and pulls one field out with jq.', flag:'FLAG{authed_api_call}' },
   { lang:'Bash', lvl:5, code:'openssl x509 -in cert.pem -noout \\\n  -subject -issuer -dates', why:'Reads a TLS certificate: who it is for, who signed it and when it expires.' },
   { lang:'Bash', lvl:5, code:'tshark -r capture.pcap -Y "http.request" \\\n  -T fields -e http.host -e http.request.uri', why:'Extracts HTTP hosts and paths from a packet capture.' },
   { lang:'PowerShell', lvl:5, code:'Get-FileHash -Algorithm SHA256 *.exe |\n  Where-Object Hash -in $iocs', why:'Flags any binary whose hash matches a list of known-bad indicators.' },
@@ -123,15 +123,15 @@ const SNIPPETS = [
 // commands tell a story (recon -> foothold -> privesc -> root) and each step shows its output.
 const SCENARIOS = [
   { lang:'Bash', lvl:1, name:'EDGE WEB BOX', steps:[
-    { code:'sudo nmap -sCV -p- shop.acme-corp.net', why:'Full version + default-script scan: your whole attack surface.',
+    { code:'sudo nmap -sCV -p- shop.acme-corp.local', why:'Full version + default-script scan: your whole attack surface.',
       out:'22/tcp  open  ssh   OpenSSH 8.2\n80/tcp  open  http  Apache 2.4.49' },
-    { code:'gobuster dir -u http://shop.acme-corp.net -w common.txt', why:'Brute-force the hidden web paths.',
+    { code:'gobuster dir -u http://shop.acme-corp.local -w common.txt', why:'Brute-force the hidden web paths.',
       out:'/admin           (401)\n/backup          (301)\n/config.php.bak  (200)' },
-    { code:'curl http://shop.acme-corp.net/config.php.bak', why:'A .bak served as text leaks the source.',
+    { code:'curl http://shop.acme-corp.local/config.php.bak', why:'A .bak served as text leaks the source.',
       out:'$db_user = "admin";\n$db_pass = base64("YWRtaW46UzNjcjN0IQ==");' },
     { code:'echo YWRtaW46UzNjcjN0IQ== | base64 -d', why:'Base64 is encoding, not encryption.',
       out:'admin:S3cr3t!', flag:'FLAG{creds_decoded}' },
-    { code:'ssh admin@shop.acme-corp.net', why:'Reused creds open SSH: your foothold.',
+    { code:'ssh admin@shop.acme-corp.local', why:'Reused creds open SSH: your foothold.',
       out:"admin@edge:~$ id\nuid=1000(admin) gid=1000(admin)" },
     { code:'sudo -l', why:'First privesc check: what can this user sudo?',
       out:'User admin may run:\n  (root) NOPASSWD: /usr/bin/vim' },
