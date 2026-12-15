@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="es">
+<head><meta charset="utf-8"><title>Shell Quest · prueba de humo</title></head>
+<body>
+<!-- Smoke test: loads the real app in an iframe (same origin) and plays it. Run by probar.sh, or open it in a browser. -->
+<pre id="R">running…</pre>
+<script>
+{
+  const KEY = 'shellquest';
+  const saved = localStorage.getItem(KEY); // the app shares this origin: keep the player's progress safe
+  localStorage.removeItem(KEY);
+  const lines = [], ok = (name, cond, info = '') => lines.push((cond ? 'ok   - ' : 'FAIL - ') + name + (info ? '  [' + info + ']' : ''));
+  const errors = [];
+
+  const f = document.createElement('iframe');
+  f.style.cssText = 'width:1280px;height:800px;border:0';
+  f.src = '../index.html';
+  f.onload = () => {
+    const w = f.contentWindow, $ = id => w.document.getElementById(id), G = name => w.eval(name);
+    w.addEventListener('error', e => errors.push(e.message));
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    // headless browsers may not fire animation frames: advance the battle clock by hand
+    const adv = ms => { for (let i = 0; i < ms / 50; i++) { const A = G('A'); if (A && A.state !== 'over') G('frame')(A.last + 50); } };
+    const type = ch => {
+      const ki = $('ki');
+      if (ch === '\n') ki.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter' }));
+      else { ki.value = ch; ki.dispatchEvent(new w.Event('input')); }
+    };
+
+    (async () => {
+      try {
+        // ---- home menu (the app lands here) ----
+        ok('the app opens on the home menu with its modes', !$('v-home').hidden && $('home-cards').querySelectorAll('.home-item').length === 4, String($('home-cards').querySelectorAll('.home-item').length));
+        $('mode-learn').click(); // enter learn mode for the rest
+        ok('entering learn mode shows a mission', $('m-title').textContent.length > 0 && $('stats').textContent.includes('XP'), $('m-title').textContent);
+
+        // ---- learn mode ----
+        $('cmd').value = 'ls'; $('run').click(); await wait(50);
+        ok('a wrong answer is rejected', /Not quite/.test($('out').textContent));
+        $('cmd').value = 'ls -la'; $('run').click(); await wait(50);
+        ok('the right answer completes the mission', /Mission complete/.test($('out').textContent));
+        ok('it gives XP', /XP 25/.test($('stats').textContent), $('stats').textContent);
+        $('next').click();
+        ok('"Next mission" moves on', $('m-title').textContent !== 'Look around', $('m-title').textContent);
+        ok('each mission has a lesson', $('l-text').textContent.length > 20);
+        ok('the mission list reaches the Elite level', /LVL 5 · Elite/.test($('list').textContent));
+        $('menu').click();
+        ok('the phone menu opens over the mission', $('v-learn').classList.contains('picking'));
+        $('list').querySelector('button').click();
+        ok('picking a mission closes the phone menu', !$('v-learn').classList.contains('picking'));
+        // Projects / Ops track
+        [...$('tabs').children].find(b => /Ops/.test(b.textContent)).click();
+        ok('the Ops tab lists projects with a flag counter', /PROJECTS ·\s+\d+\/3 flags/.test($('list').textContent) && $('list').querySelectorAll('button').length === 3, $('list').textContent.slice(0, 40));
+        ok('a project opens with its own flag objective', /PROJECTS · /.test($('m-lvl').textContent) && G('cur').flag.startsWith('FLAG{'));
+        // Tools track (pentest arsenal)
+        [...$('tabs').children].find(b => /Tools/.test(b.textContent)).click();
+        ok('the Tools track lists the tool missions', /TOOLS .*\d+\/35 flags/.test($('list').textContent) && $('list').querySelectorAll('button').length === 35, $('list').textContent.slice(0, 40));
+        // Operator track (deep technical)
+        [...$('tabs').children].find(b => /Operator/.test(b.textContent)).click();
+        ok('the Operator track lists its missions', /OPERATOR .*\d+\/5 flags/.test($('list').textContent) && $('list').querySelectorAll('button').length === 5, $('list').textContent.slice(0, 40));
+        ok('an Operator mission opens', /OPERATOR · /.test($('m-lvl').textContent) && G('cur').flag.startsWith('FLAG{'));
+        $('tabs').querySelector('button').click(); // back to Bash for the rest of the test
+        ok('NOVA has a dossier', /NOVA · dossier/.test($('side').textContent));
+        ok('the sky follows the mission level', w.document.documentElement.dataset.lvl === String(G('cur').lvl));
+
+        // ---- battle mode ----
+        $('mode-battle').click();
+        ok('rival select shows 6 rivals, 5 locked', $('rivals').children.length === 6 && w.document.querySelectorAll('.card.locked').length === 5);
+        ok('an unlocked rival shows a dossier', $('rivals').querySelectorAll('.dossier').length === 1);
+        $('rivals').querySelector('button').click();
+        adv(3600);
+        ok('the countdown ends and the battle starts', G('A').state === 'run' && $('ov').hidden);
+
+        const A = G('A'), foeBefore = { ...A.cpu };
+        for (let i = 0; i < 500 && A.me.done.length < 1; i++) type(A.me.snip.code[A.me.pos]);
+        ok('typing finishes a snippet', A.me.done.length === 1);
+        ok('a finished snippet attacks the rival', A.cpu.heat > foeBefore.heat || A.cpu.jitter > 0 || A.cpu.frozen > 0);
+        ok('the snippet explains itself', $('me-why').textContent.startsWith('✔'));
+        const misses = A.me.misses; type('§');
+        ok('a wrong key counts as a miss', A.me.misses === misses + 1);
+        adv(5000);
+        ok('heat and the clock move', $('clock').textContent !== '0:00' && /HEAT \d+%/.test($('me-heat-t').textContent), $('clock').textContent);
+        ok('the loot counter shows flags to capture', /FLAGS \d+\/\d+/.test($('me-loot').textContent), $('me-loot').textContent);
+
+        A.cpu.heat = 100; adv(100);
+        ok('beating the rival shows ACCESS GRANTED', $('ov-title').textContent === 'ACCESS GRANTED');
+        ok('beating GLITCH unlocks RAZOR', /RAZOR unlocked/.test($('ov-sub').textContent));
+
+        $('ov-btns').children[0].click(); adv(3600); // rematch
+        G('A').me.heat = 100; adv(100);
+        ok('losing shows THERMAL SHUTDOWN', $('ov-title').textContent === 'THERMAL SHUTDOWN');
+
+        $('ov-btns').children[2].click();
+        ok('"Learn mode" goes back to the missions', !$('v-learn').hidden);
+
+        // ---- escape room (solo) ----
+        $('mode-escape').click();
+        ok('escape mode lists all rooms, none locked', $('esc-rooms').children.length === 8 && w.document.querySelectorAll('#esc-rooms .card.locked').length === 0);
+        $('esc-rooms').querySelector('button').click();
+        ok('entering a room shows its objectives and timer', !$('esc-room').hidden && $('esc-steps').children.length === 3 && /\b0\/3/.test($('esc-loot').textContent) && /\d:\d\d/.test($('esc-time-t').textContent));
+        ok('the room opens the first objective', $('esc-task').textContent.startsWith('Objective:'));
+        // a fake lab that always prints the right answer: running the same solution twice captures one flag
+        w.eval("E.state = 'run'; py = Promise.resolve(() => ({ toJs: () => ['x', ''], destroy() {} })); obj(0).check = () => true");
+        $('esc-cmd').value = 'x'; await G('escRun')(); await G('escRun')();
+        ok('running a solved objective again does not capture it twice', G('E').flags.length === 1, String(G('E').flags.length));
+        G('endRoom')(true); // simulate clearing every flag (Pyodide is not available headless)
+        ok('clearing a room shows DOOR OPEN', $('esc-ov-title').textContent === 'DOOR OPEN');
+        ok('escaping unlocks the next room', /INCIDENT ROOM/.test($('esc-ov-sub').textContent));
+        $('esc-ov-btns').firstChild.click();
+        ok('rooms stay all-unlocked', w.document.querySelectorAll('#esc-rooms .card.locked').length === 0);
+
+        // ---- breach (solo) ----
+        $('mode-breach').click();
+        ok('breach lists all targets, none locked', $('brc-targets').children.length === 4 && w.document.querySelectorAll('#brc-targets .card.locked').length === 0);
+        $('brc-targets').querySelector('button').click();
+        ok('a breach starts on a free-entry command step', !$('brc-room').hidden && $('brc-stage').dataset.kind === 'input');
+        ok('every command step is free entry (none guided-typed)', G('BREACH').every(t => t.steps.every(s => s.kind !== 'type')));
+        ok('a step rejects a command that misses the objective', !G('Bx').t.steps[0].accept.test('whoami'));
+        ok('the example meets the step objective', G('Bx').t.steps[0].accept.test(G('Bx').t.steps[0].example));
+        // Drive the free-entry command steps up to the first read exercise.
+        while (G('Bx').state === 'run' && $('brc-stage').dataset.kind === 'input') {
+          const i0 = G('Bx').idx, inp = $('brc-cmd');
+          inp.value = G('Bx').t.steps[i0].example;
+          inp.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+        }
+        ok('the recon commands reach a read exercise', $('brc-stage').dataset.kind === 'read', 'idx ' + G('Bx').idx);
+        const rd = G('Bx').t.steps[G('Bx').idx], before = G('Bx').idx;
+        const right = [...$('brc-stage').querySelectorAll('.brc-choices button')][rd.answer];
+        right.click(); right.click(); // a double tap must not skip a step
+        await wait(420);
+        ok('answering the read exercise advances exactly one step', G('Bx').idx === before + 1, 'idx ' + G('Bx').idx);
+        G('Bx').trace = 95;
+        const qz = G('Bx').t.steps[G('Bx').idx];
+        [...$('brc-stage').querySelectorAll('.brc-choices button')][qz.answer ? 0 : 1].click();
+        ok('a slip that fills the detection meter gets you caught', $('brc-ov-title').textContent === 'DETECTED' && !$('brc-ov').hidden);
+        $('brc-ov-btns').firstChild.click(); // try again
+        ok('a new breach starts with an empty terminal', $('brc-out').textContent === '');
+        G('endBreach')(true);
+        ok('completing the breach shows SYSTEM OWNED', $('brc-ov-title').textContent === 'SYSTEM OWNED');
+
+        ok('no JavaScript errors', errors.length === 0, errors.join(' | '));
+      } catch (e) {
+        ok('the test ran to the end', false, e.message);
+      } finally {
+        if (saved === null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, saved);
+        const pass = lines.every(l => l.startsWith('ok'));
+        document.getElementById('R').textContent = lines.join('\n') + '\nRESULT: ' + (pass ? 'PASS' : 'FAIL');
+      }
+    })();
+  };
+  document.body.append(f);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shell Quest</title>
+<meta name="description" content="Learn Bash, PowerShell and Python for ethical hacking: lessons from novice to expert, then typing battles against cyberpunk rivals.">
+<meta name="theme-color" content="#0a0416">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;700&family=Dela+Gothic+One&family=Share+Tech+Mono&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="city" aria-hidden="true"></div>
+<header>
+  <h1>SHELL//QUEST<span class="jp" aria-hidden="true">シェル・クエスト</span></h1>
+  <nav class="modes" aria-label="Mode"><button id="mode-home">⌂ Home</button><button id="mode-learn">Learn</button><button id="mode-battle">Battle</button><button id="mode-escape">Escape</button><button id="mode-breach">Breach</button></nav>
+  <div id="stats" aria-live="polite"></div>
+</header>
+<p class="tagline">Neon Harbor, 2089. NOVA's white-hat crew trains new netrunners in a simulated lab: learn Bash, PowerShell and Python from novice to expert, then prove it in typing battles against rival runners.</p>
+
+<!-- ============ HOME ============ -->
+<section id="v-home" class="wrap" hidden>
+  <h2>Select training</h2>
+  <p class="howto">Learn the shells and build the tooling, then prove it in Battle, Escape or by rooting a vulnerable Machine.</p>
+  <div id="home-cards"></div>
+</section>
+
+<!-- ============ LEARN ============ -->
+<main id="v-learn" class="wrap">
+  <button id="menu" aria-expanded="false"></button>
+  <nav id="tabs" aria-label="Category"></nav>
+  <aside id="side">
+    <div id="list" aria-label="Missions"></div>
+  </aside>
+  <section class="panel">
+    <p class="lvl" id="m-lvl"></p>
+    <h2 id="m-title"></h2>
+    <div class="talk"><div class="ava face" id="nova-ava"></div><p class="bubble"><b>NOVA</b><span id="m-story"></span> <i id="m-say"></i></p></div>
+    <details id="lesson" open>
+      <summary>Lesson</summary>
+      <p id="l-text"></p>
+      <pre id="l-ex"></pre>
+    </details>
+    <p class="task" id="m-task"></p>
+    <div class="term">
+      <label for="cmd" id="prompt"></label>
+      <textarea id="cmd" rows="4" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"></textarea>
+      <pre id="out" aria-live="polite"></pre>
+    </div>
+    <p class="keys" id="keys"></p>
+    <p class="keys" id="pystat" aria-live="polite" hidden></p>
+    <div class="btns">
+      <button id="run" class="pri">Run ▶</button>
+      <button id="hint">Hint (-10 XP)</button>
+      <button id="show" hidden>Show answer (-40 XP)</button>
+      <button id="next" hidden>Next mission →</button>
+      <button id="reset">Reset progress</button>
+    </div>
+    <p id="learn"></p>
+  </section>
+</main>
+
+<!-- ============ BATTLE: pick a rival ============ -->
+<section id="v-select" class="wrap" hidden>
+  <h2>Battle: pick your rival</h2>
+  <ul class="howto">
+    <li>Your machine's <b>heat</b> rises every second, faster every 20 seconds. At 100% it shuts down and you lose.</li>
+    <li>Type the highlighted code exactly. Correct keys cool you down; combos cool more. Press <b>Enter</b> at line ends; indentation is typed for you.</li>
+    <li>Finishing a snippet cools you a lot and fires an exploit at your rival: heat spike, screen glitch or input lock.</li>
+    <li>Three snippets charge your <b>ROOTKIT</b>: press <b>Ctrl+Enter</b> (or the button) for a big hit.</li>
+    <li>Beat a rival to unlock the next one and earn 50 XP × their level.</li>
+  </ul>
+  <div class="chips" id="b-lang" role="group" aria-label="Battle language"></div>
+  <div class="cards" id="rivals"></div>
+</section>
+
+<!-- ============ BATTLE: arena ============ -->
+<section id="v-battle" hidden>
+  <p id="scn-title"></p>
+  <div class="arena">
+    <div class="side me" id="me" style="--c:#2de2a6">
+      <div class="who"><div class="ava" id="me-ava"></div><div>YOU<span class="combo" id="me-combo"></span></div></div>
+      <div class="meter heat"><i id="me-heat"></i><span id="me-heat-t"></span></div>
+      <div class="meter charge" id="me-chg"><i id="me-charge"></i><span>ROOTKIT</span></div>
+      <p class="loot" id="me-loot"></p>
+      <pre class="code" id="me-code" aria-label="Code to type"></pre>
+      <p class="why" id="me-why" aria-live="polite"></p>
+      <pre id="me-out" aria-live="polite"></pre>
+      <div class="fx" id="me-fx"></div>
+    </div>
+    <div class="mid">
+      <div class="vs">VS</div>
+      <div id="clock">0:00</div>
+      <div id="stage" class="keys"></div>
+      <button id="root" class="pri" disabled>ROOTKIT<br><small>Ctrl+Enter</small></button>
+      <button id="quit">Quit</button>
+    </div>
+    <div class="side cpu" id="cpu">
+      <div class="who"><div class="ava" id="cpu-ava"></div><div><span id="cpu-name"></span><span class="combo" id="cpu-combo"></span></div></div>
+      <div class="meter heat"><i id="cpu-heat"></i><span id="cpu-heat-t"></span></div>
+      <div class="meter charge" id="cpu-chg"><i id="cpu-charge"></i><span>ROOTKIT</span></div>
+      <p class="loot" id="cpu-loot"></p>
+      <pre class="code" id="cpu-code" aria-hidden="true"></pre>
+      <p class="why" id="cpu-why"></p>
+      <div class="fx" id="cpu-fx"></div>
+    </div>
+  </div>
+  <input id="ki" aria-label="Type the code here" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+  <div class="overlay" id="ov" hidden>
+    <div class="cut" id="ov-cut" hidden><div id="cut-me"></div><div class="vs">VS</div><div id="cut-cpu"></div></div>
+    <h2 id="ov-title"></h2>
+    <p class="jp" id="ov-jp"></p>
+    <p id="ov-sub"></p>
+    <ul id="ov-recap"></ul>
+    <div class="btns" id="ov-btns"></div>
+  </div>
+</section>
+
+<!-- ============ ESCAPE ROOMS ============ -->
+<section id="v-escape" hidden>
+  <div id="esc-select">
+    <h2>Escape: pick a room</h2>
+    <div class="cards" id="esc-rooms"></div>
+  </div>
+  <div id="esc-room" hidden>
+    <div class="esc-bar">
+      <div><p class="lvl" id="esc-room-name"></p><h2 id="esc-title"></h2></div>
+      <div class="esc-right">
+        <div class="gauge">
+          <div class="gauge-top"><span class="gauge-label">⧗ Lockdown</span><span class="gauge-val" id="esc-time-t"></span></div>
+          <div class="gauge-bar"><i id="esc-time-i"></i></div>
+        </div>
+        <p class="keys" id="esc-loot"></p>
+      </div>
+    </div>
+    <div class="esc-steps" id="esc-steps"></div>
+    <section class="panel">
+      <div class="talk"><div class="ava face" id="esc-ava"></div><p class="bubble"><b>NOVA</b><span id="esc-brief"></span></p></div>
+      <p class="task" id="esc-task"></p>
+      <div class="term">
+        <pre id="esc-out" aria-live="polite"></pre>
+        <label for="esc-cmd" id="esc-prompt">&gt;&gt;&gt; Python · Ctrl+Enter to run</label>
+        <textarea id="esc-cmd" rows="6" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off"></textarea>
+      </div>
+      <p class="keys" id="esc-pystat" aria-live="polite"></p>
+      <div class="btns">
+        <button id="esc-run" class="pri">Run ▶</button>
+        <button id="esc-hint">Hint</button>
+        <button id="esc-show" hidden>Show answer</button>
+        <button id="esc-quit">Leave room</button>
+      </div>
+    </section>
+    <div class="overlay" id="esc-ov" hidden>
+      <h2 id="esc-ov-title"></h2>
+      <p class="jp" id="esc-ov-jp"></p>
+      <p id="esc-ov-sub"></p>
+      <ul id="esc-ov-recap"></ul>
+      <div class="btns" id="esc-ov-btns"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ BREACH ============ -->
+<section id="v-breach" hidden>
+  <div id="brc-select">
+    <h2>Breach: pick a target</h2>
+    <div class="cards" id="brc-targets"></div>
+  </div>
+  <div id="brc-room" hidden>
+    <div class="esc-bar">
+      <div><p class="lvl" id="brc-name"></p></div>
+      <div class="esc-right">
+        <div class="gauge warn">
+          <div class="gauge-top"><span class="gauge-label">⚠ Detection</span><span class="gauge-val" id="brc-trace-t"></span></div>
+          <div class="gauge-bar"><i id="brc-trace-i"></i></div>
+        </div>
+      </div>
+    </div>
+    <div class="brc-phases" id="brc-phases"></div>
+    <section class="panel">
+      <div class="talk"><div class="ava face" id="brc-ava"></div><p class="bubble"><b>NOVA</b><span id="brc-brief"></span></p></div>
+      <div id="brc-stage"></div>
+      <div id="brc-soc" aria-live="polite"></div>
+      <pre id="brc-out" aria-live="polite"></pre>
+    </section>
+    <div class="overlay" id="brc-ov" hidden>
+      <h2 id="brc-ov-title"></h2>
+      <p class="jp" id="brc-ov-jp"></p>
+      <p id="brc-ov-sub"></p>
+      <div class="btns" id="brc-ov-btns"></div>
+    </div>
+  </div>
+</section>
+
+<footer><span>⚠ Practice only on systems you own or are authorized to test. Every target here is simulated; all characters are fictional.</span><span>Progress is saved in this browser.</span></footer>
+
+<script src="js/missions.js"></script>
+<script src="js/lab.js"></script>
+<script src="js/snippets.js"></script>
+<script src="js/characters.js"></script>
+<script src="js/battle.js"></script>
+<script src="js/core.js"></script>
+<script src="js/learn.js"></script>
+<script src="js/arena.js"></script>
+<script src="js/escape.js"></script>
+<script src="js/breach.js"></script>
+<script src="js/home.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
